@@ -1203,11 +1203,16 @@ extern "C" fn loom_grid_path_find(
     blocked: *const u8,
     length: usize,
     question: LoomGridQuestion,
+    cells: *mut i32,
+    capacity: usize,
 ) -> LoomGridPath {
     guard(LoomGridPath::default(), || {
-        lend(blocked, length, |blocked| {
-            grid_path::find_path(id, blocked, &question)
-        })
+        let mut found = LoomGridPath::default();
+        fill(blocked, length, cells, capacity, |blocked, cells| {
+            found = grid_path::find_path(id, blocked, &question, cells);
+            true
+        });
+        found
     })
 }
 
